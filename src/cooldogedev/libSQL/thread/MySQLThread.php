@@ -55,7 +55,7 @@ final class MySQLThread extends SQLThread
 
     protected function onRun(): void
     {
-        if (self::$connection === null || !self::$connection->ping()) {
+        if (self::$connection === null) {
             $this->reconnect();
         }
 
@@ -64,7 +64,7 @@ final class MySQLThread extends SQLThread
 
     public function getConnection(): mysqli
     {
-        if (self::$connection === null || !self::$connection->ping()) {
+        if (self::$connection === null) {
             $this->reconnect();
         }
 
