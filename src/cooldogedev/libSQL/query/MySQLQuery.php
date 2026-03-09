@@ -40,5 +40,20 @@ abstract class MySQLQuery extends SQLQuery
         return parent::getThread();
     }
 
+    /**
+     * Prepare, bind parameters, and execute a statement in one call.
+     * Parameters are passed by value via variadic args, avoiding
+     * indirect modification of ThreadSafe properties by bind_param().
+     */
+    final protected function prepareExecute(mysqli $connection, string $sql, string $types = "", mixed ...$params): \mysqli_stmt
+    {
+        $stmt = $connection->prepare($sql);
+        if ($types !== "") {
+            $stmt->bind_param($types, ...$params);
+        }
+        $stmt->execute();
+        return $stmt;
+    }
+
     abstract public function onRun(mysqli $connection): void;
 }
