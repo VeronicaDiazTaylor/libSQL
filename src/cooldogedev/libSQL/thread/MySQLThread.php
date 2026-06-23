@@ -28,6 +28,7 @@ namespace cooldogedev\libSQL\thread;
 
 use mysqli;
 use RuntimeException;
+use Throwable;
 
 final class MySQLThread extends SQLThread
 {
@@ -46,6 +47,13 @@ final class MySQLThread extends SQLThread
 
     protected function reconnect(): void
     {
+        if (self::$connection !== null) {
+            try {
+                self::$connection->close();
+            } catch (Throwable) {
+            }
+        }
+
         self::$connection = new mysqli($this->host, $this->username, $this->password, $this->database, $this->port);
 
         if (self::$connection->connect_error) {
@@ -53,21 +61,32 @@ final class MySQLThread extends SQLThread
         }
     }
 
-    protected function onRun(): void
+    protected function ensureConnected(): void
     {
         if (self::$connection === null) {
             $this->reconnect();
+            return;
         }
 
+        try {
+            if (self::$connection->ping()) {
+                return;
+            }
+        } catch (Throwable) {
+        }
+
+        $this->reconnect();
+    }
+
+    protected function onRun(): void
+    {
+        $this->ensureConnected();
         parent::onRun();
     }
 
     public function getConnection(): mysqli
     {
-        if (self::$connection === null) {
-            $this->reconnect();
-        }
-
+        $this->ensureConnected();
         return self::$connection;
     }
 }
