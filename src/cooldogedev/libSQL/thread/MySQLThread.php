@@ -69,7 +69,7 @@ final class MySQLThread extends SQLThread
         }
 
         try {
-            if (self::$connection->ping()) {
+            if (self::$connection->query("DO 1") !== false) {
                 return;
             }
         } catch (Throwable) {
